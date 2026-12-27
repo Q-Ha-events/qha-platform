@@ -1,5 +1,5 @@
 {
-  "name": "@org/qha-tokens",
+  "name": "@q-ha-events/qha-tokens",
   "version": "0.1.0",
   "type": "module",
   "scripts": {
@@ -15,7 +15,7 @@
   "publishConfig": { "registry": "https://npm.pkg.github.com" },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/org/qha-platform.git",
+    "url": "git+https://github.com/Q-Ha-events/qha-platform.git",
     "directory": "packages/tokens"
   }
 }
