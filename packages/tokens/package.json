@@ -1,0 +1,21 @@
+{
+  "name": "@org/qha-tokens",
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "prepack": "npm run build"
+  },
+  "exports": {
+    "./native": { "types": "./dist/native.d.ts", "default": "./dist/native.js" },
+    "./tokens.css": "./dist/tokens.css",
+    "./tailwind.css": "./dist/tailwind.css"
+  },
+  "files": ["dist"],
+  "publishConfig": { "registry": "https://npm.pkg.github.com" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/org/qha-platform.git",
+    "directory": "packages/tokens"
+  }
+}
