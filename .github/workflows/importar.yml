@@ -16,19 +16,15 @@ jobs:
   importar:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    defaults:
-      run:
-        working-directory: packages/ingest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: packages/ingest/package-lock.json
       - run: npm ci
-      - run: npm test
-      - run: npm start
+      - run: npm test -w qha-ingest
+      - run: npm start -w qha-ingest
         env:
           NOCARTAZ_URL: ${{ secrets.NOCARTAZ_URL }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
