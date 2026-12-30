@@ -1,0 +1,128 @@
+openapi: 3.1.0
+info:
+  title: Q'Há API
+  version: 0.1.0
+  description: >
+    Forma dos dados entregues às apps. No MVP é cumprida por um adaptador sobre o Supabase;
+    mais tarde, pelo backend.
+  license: { name: A definir, identifier: LicenseRef-TBD }
+servers:
+  - url: https://api.example.com/v1
+    description: Endereço fictício (ainda não há backend)
+security: []
+
+paths:
+  /events:
+    get:
+      operationId: searchEvents
+      summary: Pesquisar eventos (um resultado por grupo de sessões)
+      parameters:
+        - { name: text, in: query, schema: { type: string }, description: 'Todas as palavras: nome, local ou organizador' }
+        - { name: title, in: query, schema: { type: string } }
+        - { name: place, in: query, schema: { type: string } }
+        - { name: organizer, in: query, schema: { type: string } }
+        - { name: include, in: query, schema: { type: array, items: { type: string } }, description: Só estas categorias }
+        - { name: exclude, in: query, schema: { type: array, items: { type: string } }, description: Menos estas categorias }
+        - { name: from, in: query, schema: { type: string, format: date-time }, description: 'Por omissão, agora' }
+        - { name: to, in: query, schema: { type: string, format: date-time } }
+        - { $ref: '#/components/parameters/Limit' }
+        - { $ref: '#/components/parameters/Offset' }
+      responses:
+        '200':
+          description: Página de resultados
+          content: { application/json: { schema: { $ref: '#/components/schemas/EventPage' } } }
+        default: { $ref: '#/components/responses/Error' }
+
+  /events/sessions:
+    get:
+      operationId: listSessions
+      summary: Todas as sessões de um grupo
+      parameters:
+        - { name: groupKey, in: query, required: true, schema: { type: string } }
+        - { name: from, in: query, schema: { type: string, format: date-time } }
+        - { name: to, in: query, schema: { type: string, format: date-time } }
+        - { $ref: '#/components/parameters/Limit' }
+        - { $ref: '#/components/parameters/Offset' }
+      responses:
+        '200':
+          description: Página de sessões
+          content: { application/json: { schema: { $ref: '#/components/schemas/EventPage' } } }
+        default: { $ref: '#/components/responses/Error' }
+
+  /events/{id}:
+    get:
+      operationId: getEvent
+      summary: Detalhe de um evento
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Evento
+          content: { application/json: { schema: { $ref: '#/components/schemas/EventDetail' } } }
+        '404': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
+
+components:
+  parameters:
+    Limit: { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+    Offset: { name: offset, in: query, schema: { type: integer, minimum: 0, default: 0 } }
+  responses:
+    Error:
+      description: Erro
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+  schemas:
+    Event:
+      type: object
+      required: [id, title, titleEn, category, startsAt, endsAt, timeKnown, venueName, address,
+                 municipality, district, latitude, longitude, imageUrl, priceMin, soldOut,
+                 source, sourceUrl, organizerName]
+      properties:
+        id: { type: string, description: Identificador opaco }
+        title: { type: string }
+        titleEn: { type: [string, 'null'] }
+        category: { type: string, description: 'Ex.: cinema, teatro, fado, outro. A lista pode crescer.' }
+        startsAt: { type: string, format: date-time }
+        endsAt: { type: [string, 'null'], format: date-time }
+        timeKnown: { type: boolean, description: 'false: mostrar só o dia' }
+        venueName: { type: [string, 'null'] }
+        address: { type: [string, 'null'] }
+        municipality: { type: [string, 'null'] }
+        district: { type: [string, 'null'] }
+        latitude: { type: [number, 'null'] }
+        longitude: { type: [number, 'null'] }
+        imageUrl: { type: [string, 'null'] }
+        priceMin: { type: [number, 'null'], description: 'Em euros; null não significa gratuito' }
+        soldOut: { type: boolean }
+        source: { type: string, enum: [organizer, no_cartaz, seed] }
+        sourceUrl: { type: [string, 'null'] }
+        organizerName: { type: [string, 'null'] }
+    EventSummary:
+      allOf:
+        - { $ref: '#/components/schemas/Event' }
+        - type: object
+          required: [groupKey, sessions, venues]
+          properties:
+            groupKey: { type: string }
+            sessions: { type: integer, minimum: 1 }
+            venues: { type: integer, minimum: 0 }
+    EventDetail:
+      allOf:
+        - { $ref: '#/components/schemas/Event' }
+        - type: object
+          required: [description, descriptionEn, pitch]
+          properties:
+            description: { type: [string, 'null'] }
+            descriptionEn: { type: [string, 'null'] }
+            pitch: { type: [string, 'null'] }
+    EventPage:
+      type: object
+      required: [items, nextOffset]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/EventSummary' } }
+        nextOffset: { type: [integer, 'null'], description: 'null: não há mais resultados' }
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code: { type: string }
+        message: { type: string }

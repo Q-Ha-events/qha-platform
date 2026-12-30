@@ -1,0 +1,25 @@
+{
+  "name": "@org/qha-contracts",
+  "version": "0.1.0",
+  "type": "module",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./openapi.yaml": "./openapi.yaml"
+  },
+  "files": [
+    "dist",
+    "openapi.yaml"
+  ],
+  "scripts": {
+    "generate": "openapi-typescript openapi.yaml -o src/schema.ts",
+    "build": "npm run generate && tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "openapi-typescript": "^7",
+    "typescript": "~5.9"
+  }
+}
