@@ -1,6 +1,6 @@
 // Exemplo para copiar para src/services/ de cada app. Só este ficheiro conhece o Supabase.
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { EventPage, EventSummary, SearchEventsQuery } from '@org/qha-contracts';
+import type { EventPage, EventSummary, SearchEventsQuery } from '@q-ha-events/qha-contracts';
 
 type Row = Record<string, any>; // trocar pelos tipos gerados pelo Supabase quando existirem
 
